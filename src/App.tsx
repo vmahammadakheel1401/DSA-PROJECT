@@ -12,10 +12,11 @@ import {
   Plus,
 } from 'lucide-react';
 import { C_SOURCE_CODE, VIVA_ITEMS } from './data/cSource';
+import { README_MARKDOWN } from './data/readmeContent';
 import { StackVisualizer } from './components/StackVisualizer';
 import { CliTerminal, LogEntry } from './components/CliTerminal';
 
-type ActiveTab = 'simulator' | 'source' | 'viva';
+type ActiveTab = 'simulator' | 'source' | 'viva' | 'readme';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
@@ -42,6 +43,7 @@ export default function App() {
     },
   ]);
   const [copied, setCopied] = useState<boolean>(false);
+  const [copiedReadme, setCopiedReadme] = useState<boolean>(false);
 
   const appendLog = (kind: LogEntry['kind'], text: string) => {
     setLogs((prev) => [...prev, { id: Date.now() + Math.random(), kind, text }]);
@@ -269,6 +271,28 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyReadme = async () => {
+    try {
+      await navigator.clipboard.writeText(README_MARKDOWN);
+      setCopiedReadme(true);
+      setTimeout(() => setCopiedReadme(false), 1800);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+  };
+
+  const handleDownloadReadme = () => {
+    const blob = new Blob([README_MARKDOWN], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'README.md';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const bannerClasses = (type: 'ok' | 'warning' | 'error' | 'info') => {
     switch (type) {
       case 'ok':
@@ -331,6 +355,17 @@ export default function App() {
               }`}
             >
               Viva Guide
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('readme')}
+              className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
+                activeTab === 'readme'
+                  ? 'text-sky-700 border-b-2 border-sky-700'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              README
             </button>
           </nav>
 
@@ -720,6 +755,102 @@ export default function App() {
                   </div>
                 </article>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 4: GITHUB README */}
+        {activeTab === 'readme' && (
+          <section className="space-y-6">
+            <div className="bg-white border border-slate-200 rounded-lg p-6">
+              <h2 className="text-lg font-semibold text-slate-900">
+                10-Mark Evaluation Rubric Coverage
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                The <code className="font-mono text-slate-900">README.md</code> at the repository root is structured directly around all five grading criteria.
+              </p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-xs text-slate-500">
+                      <th className="py-2.5 pr-4 font-medium">Evaluation Criterion</th>
+                      <th className="py-2.5 pr-4 font-medium">Marks</th>
+                      <th className="py-2.5 font-medium">Covered In Repo &amp; README</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                    <tr>
+                      <td className="py-2.5 pr-4 text-slate-900 font-medium">Data structure and its operations implemented correctly</td>
+                      <td className="py-2.5 pr-4 font-mono text-emerald-700 font-semibold tabular-nums">3</td>
+                      <td className="py-2.5 text-slate-600">Custom C <code>struct Stack</code> with <code>push</code>, <code>pop</code>, <code>peek</code>, <code>isEmpty</code>, <code>isFull</code>, <code>clearStack</code></td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 text-slate-900 font-medium">Real-life fit and justification, with complexity</td>
+                      <td className="py-2.5 pr-4 font-mono text-emerald-700 font-semibold tabular-nums">2</td>
+                      <td className="py-2.5 text-slate-600">Editor timeline model + full O(1) time &amp; O(MAX × TEXT_LEN) space table</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 text-slate-900 font-medium">PPT presentation and working live demo</td>
+                      <td className="py-2.5 pr-4 font-mono text-emerald-700 font-semibold tabular-nums">2</td>
+                      <td className="py-2.5 text-slate-600">Working C CLI binary + interactive Web Simulator showing stack slots &amp; <code>top</code></td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 text-slate-900 font-medium">Viva — each member explains the code</td>
+                      <td className="py-2.5 pr-4 font-mono text-emerald-700 font-semibold tabular-nums">2</td>
+                      <td className="py-2.5 text-slate-600">Line-by-line walkthrough points &amp; Viva Guide Q&amp;A</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 text-slate-900 font-medium">GitHub repo, README and AI log</td>
+                      <td className="py-2.5 pr-4 font-mono text-emerald-700 font-semibold tabular-nums">1</td>
+                      <td className="py-2.5 text-slate-600">Structured <code>README.md</code> including complete AI Usage Log table</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900 font-mono">README.md</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Saved in repository root and ready to push to GitHub
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopyReadme}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer"
+                  >
+                    {copiedReadme ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        Copy README
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadReadme}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-sky-700 hover:bg-sky-800 rounded-md transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    Download README.md
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-slate-950 text-slate-100 p-6 overflow-x-auto">
+                <pre className="font-mono text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap">
+                  <code>{README_MARKDOWN}</code>
+                </pre>
+              </div>
             </div>
           </section>
         )}

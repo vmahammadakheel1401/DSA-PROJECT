@@ -1,0 +1,6 @@
+{
+  "name": "Two-Stack CLI Text Editor",
+  "description": "Standalone pure C menu-driven CLI text editor with custom UndoStack and RedoStack implementations, interactive stack visualizer, and viva guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
